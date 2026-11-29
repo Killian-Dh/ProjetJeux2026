@@ -123,12 +123,12 @@ public class Game extends JPanel {
     private JButton boutonMenu;
     private Runnable retourMenu;     // action donnée par Main pour revenir au menu
     // Route (Thomas)
-    private RouteRenderer route;
+    private RouteV2Renderer route;
 
      public Game() {
     setPreferredSize(new Dimension(LARGEUR, HAUTEUR));
     chargerExplosion();
-    route = new RouteRenderer(LARGEUR, HAUTEUR, HORIZON);   // décor de Thomas
+    route = new RouteV2Renderer(LARGEUR, HAUTEUR, HORIZON);  // décor de Thomas
     // Boutons du game over : posés à la main sur le jeu, cachés au départ
     setLayout(null);   // pas de rangement automatique : on place les boutons nous-mêmes
     boutonRejouer = MenuPrincipal.creerBouton("Rejouer", e -> nouvellePartie());
