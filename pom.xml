@@ -2,8 +2,31 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>jumpingthomas</groupId>
   <artifactId>jumpingthomas</artifactId>
-  <version>0.1.0</version>
-    <properties>
+  <version>1.0.0</version>
+
+  <properties>
     <maven.compiler.release>21</maven.compiler.release>
+    <!-- nos fichiers contiennent des accents : on précise l'encodage -->
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
   </properties>
+
+  <build>
+    <!-- nom du fichier produit : target/JumpingThomas.jar -->
+    <finalName>JumpingThomas</finalName>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-jar-plugin</artifactId>
+        <version>3.4.2</version>
+        <configuration>
+          <archive>
+            <manifest>
+              <!-- la classe à lancer quand on double-clique sur le .jar -->
+              <mainClass>jumpingthomas.Main</mainClass>
+            </manifest>
+          </archive>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
 </project>
