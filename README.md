@@ -63,7 +63,7 @@ java -jar target/JumpingThomas.jar
 | Killian | Obstacles, fausse 3D, collisions, game over, score, menu, intégration Git, Maven |
 | Lorenzo | Personnage et animations, sprites, visuels des menus, sons, paramètres, personnalisation |
 | Thomas | Route et décor |
-| Houda | Pièces à collecter |
+| Houda | Pièces à collecter et aimant |
 
 Méthode : backlog en 3 sprints, une branche par fonctionnalité, fusion dans `main` par Pull Request.
 
