@@ -10,7 +10,7 @@ public class Son
     {
         try 
         {
-            AudioInputStream audioInputStream = AudioSystem.getAudioInputStream(new File(chemin).getAbsoluteFile());
+            AudioInputStream audioInputStream = Ressources.son(chemin);
             clip = AudioSystem.getClip();
             clip.open(audioInputStream);
         } 

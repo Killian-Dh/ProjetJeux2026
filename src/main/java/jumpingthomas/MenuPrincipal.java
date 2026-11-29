@@ -25,22 +25,22 @@ import java.awt.*;
 public class MenuPrincipal extends JPanel {
 
     public static Son musique = new Son("ThemeMenu.wav");
-    private static ImageIcon dispBouton = new ImageIcon("ButtonType.png");
-    private static ImageIcon dispBoutonCroix = new ImageIcon("Croix.png");
+    private static ImageIcon dispBouton = new ImageIcon(Ressources.image("ButtonType.png"));
+    private static ImageIcon dispBoutonCroix = new ImageIcon(Ressources.image("Croix.png"));
     
     
     private JButton boutonCroixPerso;
     private JButton boutonPlus;
-    private static ImageIcon dispBoutonPlus = new ImageIcon("flecheDroite.png");
+    private static ImageIcon dispBoutonPlus = new ImageIcon(Ressources.image("flecheDroite.png"));
     private JButton boutonMoins;
-    private static ImageIcon dispBoutonMoins = new ImageIcon("flecheGauche.png");
+    private static ImageIcon dispBoutonMoins = new ImageIcon(Ressources.image("flecheGauche.png"));
     private JLabel titrePersonalisation;
-    private static Image cases = new ImageIcon("cadre.png").getImage();
-    private static Image style0 = new ImageIcon("velo.png").getImage();
-    private static Image style1 = new ImageIcon("moto.png").getImage();
+    private static Image cases = Ressources.image("cadre.png");
+    private static Image style0 = Ressources.image("velo.png");
+    private static Image style1 = Ressources.image("moto.png");
     
     private JButton boutonCroixParam;
-    private Image touches = new ImageIcon("touches.png").getImage();
+    private Image touches = Ressources.image("touches.png");
     private JLabel texteVolSon;
     private JLabel texteVolMusique;
     private JLabel titreParametre;
@@ -52,13 +52,13 @@ public class MenuPrincipal extends JPanel {
     private JButton boutonPerso;
     private JButton boutonQuitter;
 
-    private static Image fond = new ImageIcon("fondMenu.png").getImage();
-    private static Image FondParametres = new ImageIcon("PageParametre.png").getImage();
+    private static Image fond = Ressources.image("fondMenu.png");
+    private static Image FondParametres = Ressources.image("PageParametre.png");
     private boolean afficherParametres = false;
     private boolean afficherPersonalisation = false;
     private static String nbpiece = "";
     private JLabel etiquette;
-    private static Image logoPiece = new ImageIcon("piece.png").getImage();
+    private static Image logoPiece = Ressources.image("piece.png");
 
     public static int selectedType = 0; //Style séelectionné
     

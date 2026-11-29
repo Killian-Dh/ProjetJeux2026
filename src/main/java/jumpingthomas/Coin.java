@@ -104,7 +104,7 @@ public class Coin {
     // Découpe une spritesheet (images côte à côte sur une ligne) en images séparées
     private static Image[] chargerAnimation(String fichier, int nombre) {
         try {
-            BufferedImage feuille = ImageIO.read(new File(fichier));
+            BufferedImage feuille = Ressources.image(fichier);
             int l = feuille.getWidth() / nombre;
             Image[] images = new Image[nombre];
             for (int i = 0; i < nombre; i++) {

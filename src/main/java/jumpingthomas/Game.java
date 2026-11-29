@@ -37,33 +37,33 @@ public class Game extends JPanel {
     private Son mortSon = new Son("LegoBreak.wav");
     private Son sautSon = new Son("WhooshSound.wav");
     private Son pieceSon = new Son("pieceSon.wav");
-    private static Image logoPiece = new ImageIcon("piece.png").getImage();
-    private static Image logoScore = new ImageIcon("etoile.png").getImage();
+    private static Image logoPiece = Ressources.image("piece.png");
+    private static Image logoScore = Ressources.image("etoile.png");
     public static double volumeSon = 0.3; // volume sonore par défaut (0 à 1)
     public static double volumeMusique = 0.3; // volume musique par défaut (0 à 1)
 
     public static final int JOUEUR_Y = HAUTEUR - 200;
     //Sprite du joueur
-    /*private Image idle = new ImageIcon("cycliste_idle.png").getImage();
-    private Image idle2 = new ImageIcon("cycliste_idle2.png").getImage();*/
+    /*private Image idle = Ressources.image("cycliste_idle.png");
+    private Image idle2 = Ressources.image("cycliste_idle2.png");*/
 
-    private Image idle;
-    private Image idle2;
-    private Image saut;
-    private Image glissade;
+    private Image idle = Ressources.image("cycliste_idle.png");
+    private Image idle2 = Ressources.image("cycliste_idle2.png");
+    private Image saut = Ressources.image("cycliste_saute.png");
+    private Image glissade = Ressources.image("cycliste_glissade.png");
 
     
 
     private boolean imagePedale = false;
     private static int vitessePedale = 500;
-    /*private Image saut = new ImageIcon("cycliste_saute.png").getImage();
-    private Image glissade = new ImageIcon("cycliste_glissade.png").getImage();*/
-    private Image idleDroite = new ImageIcon("cycliste_droite.png").getImage();
-    private Image idleGauche = new ImageIcon("cycliste_gauche.png").getImage();
-    private Image mort = new ImageIcon("cycliste_death.png").getImage();
-    private Image cyclisteVol = new ImageIcon("cycliste_vol.png").getImage();
-    private Image cyclisteEcrase = new ImageIcon("cycliste_ecrase.png").getImage();
-    private Image vitreFissuree = new ImageIcon("vitre_fissuree.png").getImage();
+    /*private Image saut = Ressources.image("cycliste_saute.png");
+    private Image glissade = Ressources.image("cycliste_glissade.png");*/
+    private Image idleDroite = Ressources.image("cycliste_droite.png");
+    private Image idleGauche = Ressources.image("cycliste_gauche.png");
+    private Image mort = Ressources.image("cycliste_death.png");
+    private Image cyclisteVol = Ressources.image("cycliste_vol.png");
+    private Image cyclisteEcrase = Ressources.image("cycliste_ecrase.png");
+    private Image vitreFissuree = Ressources.image("vitre_fissuree.png");
 
 
 
@@ -104,8 +104,8 @@ public class Game extends JPanel {
     private boolean nouveauRecord = false;   // vrai si la dernière partie a battu le record
 
     private static final Font PIXEL = chargerPolice("PressStart2P-Regular.ttf");
-    private static Image logoRecord = new ImageIcon("etoile.png").getImage();
-    private static Image cadreBouton = new ImageIcon("ButtonType.png").getImage();   // le cadre des boutons, réutilisé pour le panneau
+    private static Image logoRecord = Ressources.image("etoile.png");
+    private static Image cadreBouton = Ressources.image("ButtonType.png");   // le cadre des boutons, réutilisé pour le panneau
     private static final Color SOMBRE = new Color(40, 28, 44);
     private static final Color GRIS = new Color(120, 110, 120);
 
@@ -216,22 +216,22 @@ public class Game extends JPanel {
     switch (styleSelectionne)
     {
         case 0 : 
-            idle = new ImageIcon("cycliste_idle.png").getImage();
-            idle2 = new ImageIcon("cycliste_idle2.png").getImage();
-            saut = new ImageIcon("cycliste_saute.png").getImage();
-            glissade = new ImageIcon("cycliste_glissade.png").getImage();
+            idle = Ressources.image("cycliste_idle.png");
+            idle2 = Ressources.image("cycliste_idle2.png");
+            saut = Ressources.image("cycliste_saute.png");
+            glissade = Ressources.image("cycliste_glissade.png");
             break;
         case 1 : 
-            idle = new ImageIcon("harley_idle.png").getImage();
-            idle2 = new ImageIcon("harley_idle2.png").getImage();
-            saut = new ImageIcon("harley_saut.png").getImage();
-            glissade = new ImageIcon("harley_glissade.png").getImage();
+            idle = Ressources.image("harley_idle.png");
+            idle2 = Ressources.image("harley_idle2.png");
+            saut = Ressources.image("harley_saut.png");
+            glissade = Ressources.image("harley_glissade.png");
             break;
         case 2 :
-            idle = new ImageIcon("cycliste_idle.png").getImage();
-            idle2 = new ImageIcon("cycliste_idle2.png").getImage();
-            saut = new ImageIcon("cycliste_saute.png").getImage();
-            glissade = new ImageIcon("cycliste_glissade.png").getImage();
+            idle = Ressources.image("cycliste_idle.png");
+            idle2 = Ressources.image("cycliste_idle2.png");
+            saut = Ressources.image("cycliste_saute.png");
+            glissade = Ressources.image("cycliste_glissade.png");
             break;
      }
      
@@ -510,7 +510,7 @@ private void changerVoie(){
     // Charge une police depuis un fichier .ttf (si elle manque : Arial gras, le jeu ne plante pas)
     private static Font chargerPolice(String fichier) {
         try {
-            return Font.createFont(Font.TRUETYPE_FONT, new File(fichier));
+            return Ressources.police(fichier);
         } catch (Exception ex) {
             System.out.println("Police introuvable : " + fichier);
             return new Font("Arial", Font.BOLD, 12);
@@ -674,7 +674,7 @@ private void changerVoie(){
 
     private void chargerExplosion() {
         try {
-            BufferedImage feuille = ImageIO.read(new File("explosion.png"));
+            BufferedImage feuille = Ressources.image("explosion.png");
             int nombre = 16;                               // nombre d'images dans la ligne
             int l = feuille.getWidth() / nombre;           // largeur d'une image
             int h = feuille.getHeight();                   // hauteur d'une image
