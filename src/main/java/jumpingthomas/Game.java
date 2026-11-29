@@ -75,6 +75,11 @@ public class Game extends JPanel {
     private GenerateurObstacles generateur = new GenerateurObstacles();
     // Pièces à collecter (Houda)
     private GenerateurPieces generateurPieces = new GenerateurPieces();
+    // Aimants (bonus)
+    private GenerateurAimants generateurAimants = new GenerateurAimants();
+    private boolean aimantActif = false;
+    private int dureeAimant = 500; // durée du pouvoir en images (environ 8 secondes)
+    private int compteurAimant = 0;
     private double vitesse = 0.5; // vitesse de départ, augmente au fil de la partie
     // Les états possibles du jeu : un seul à la fois
     public enum Etat { MENU, JEU, GAME_OVER }
@@ -126,10 +131,32 @@ public class Game extends JPanel {
         positionJoueurX = LARGEUR / 2 + couloir * LARGEUR / 3; 
         
         vitesse = vitesse + 0.0005;          // accélère un peu à chaque image
-        generateur.mettreAJour(vitesse);     // fait avancer / crée / supprime les obstacles
+        /*generateur.mettreAJour(vitesse);     // fait avancer / crée / supprime les obstacles
         generateurPieces.mettreAJour(vitesse, couloir);
-        route.mettreAJour(vitesse);          // fait défiler la route (Thomas)
-        tempsSaut = Math.max(tempsSautMin, tempsSaut/vitesse); // le saut devient plus rapide au fil de la partie
+        route.mettreAJour(vitesse); */         // fait défiler la route (Thomas)
+        generateur.mettreAJour(vitesse);
+
+        // Mise à jour des aimants
+        if (generateurAimants.mettreAJour(vitesse, couloir)) {
+            aimantActif = true; 
+            compteurAimant = dureeAimant;
+        }
+
+        // Durée du pouvoir de l'aimant
+        if (aimantActif) {
+            compteurAimant--;
+
+            if (compteurAimant <= 0) {
+                aimantActif = false;
+            }
+        }
+
+
+        // Mise à jour des pièces avec le pouvoir de l'aimant
+        generateurPieces.mettreAJour(vitesse, couloir, aimantActif);
+
+route.mettreAJour(vitesse);
+        tempsSaut = Math.max(tempsSautMin, tempsSaut        /vitesse); // le saut devient plus rapide au fil de la partie
         if (tempsSaut > 700) {
             tempsSaut = 700; // limite la vitesse du saut
         }
@@ -163,6 +190,7 @@ public class Game extends JPanel {
         route.dessiner(g, this);   // fond + route de Thomas (remplace l'ancien ciel et l'herbe)
         generateur.dessinerDerriere(g);
         generateurPieces.dessiner(g);
+        generateurAimants.dessiner(g); // Dessiner les aimants
 
         g.setColor(Color.RED);
         int centreX = positionJoueurX;
@@ -411,33 +439,17 @@ private void changerVoie(){
 
         g.setColor(Color.YELLOW);
         g.drawString(textePieces, 20, 78);
-    }
-    /*private void dessinerScore(Graphics g) {
-        g.setFont(new Font("Arial", Font.BOLD, 28));
-        // Score
-        String texteScore = "Score : " + (int) score;
-        int largeurScore = g.getFontMetrics().stringWidth(texteScore);
-        int xScore = LARGEUR - largeurScore - 20;
+
+        // Affichage du pouvoir de l'aimant
+    if (aimantActif) {
+        g.setFont(new Font("Arial", Font.BOLD, 22));
         g.setColor(Color.BLACK);
-        g.drawString(texteScore, xScore + 2, 42);
-        g.setColor(Color.WHITE);
-        g.drawString(texteScore, xScore, 40);
-        // Pièces collectées
-        String textePieces = "Pieces collectees : " + generateurPieces.getNombrePiecesCollectees();
-        g.setColor(Color.BLACK);
-        g.drawString(textePieces, 22, 40);
+        g.drawString("AIMANT ACTIF !", 22, 115);
+        g.setColor(Color.CYAN);
+        g.drawString("AIMANT ACTIF !", 20, 113);
 }
-    private void dessinerScore(Graphics g) {
-        g.setColor(Color.BLACK);
-        g.setFont(new Font("Arial", Font.BOLD, 28));
-        String texte = "Score : " + (int) score;
-        int largeurTexte = g.getFontMetrics().stringWidth(texte);
-        int x = LARGEUR - largeurTexte - 20;   // collé à droite, avec 20 px de marge
-        g.setColor(Color.BLACK);
-        g.drawString(texte, x + 2, 42);        // l'ombre, décalée de 2 pixels
-        g.setColor(Color.WHITE);
-        g.drawString(texte, x, 40);            // le texte par-dessus   // collé à droite, avec 20 px de marge
-    }*/
+}
+    
 
     // Touche Entrée après un game over
     public void rejouer() {
@@ -448,19 +460,25 @@ private void changerVoie(){
     }
 
     // Remet tout à zéro et lance la partie (appelée par le bouton du menu et par rejouer)
-    public void nouvellePartie() {
-        generateur.reinitialiser();
-        generateurPieces.reinitialiser();
-        vitesse = 0.5;
-        score = 0;
-        couloir = 0;
-        allerGauche = false;
-        allerDroite = false;
-        route.reinitialiser();   // remet la route à zéro (Thomas)
-        etat = Etat.JEU;
-        afficherBoutons(false);
-        musiqueFond.boucle();
-    }
+   public void nouvellePartie() {
+    generateur.reinitialiser();
+    generateurPieces.reinitialiser();
+
+    // Réinitialisation des aimants
+    generateurAimants.reinitialiser();
+    aimantActif = false;
+    compteurAimant = 0;
+
+    vitesse = 0.5;
+    score = 0;
+    couloir = 0;
+    allerGauche = false;
+    allerDroite = false;
+    route.reinitialiser();
+    etat = Etat.JEU;
+    afficherBoutons(false);
+    musiqueFond.boucle();
+}
 
     // Bouton "Menu" du game over
     private void allerAuMenu() {
@@ -508,5 +526,4 @@ private void changerVoie(){
         });
 
         timerPedale.start();
-    }
-    }
+    }  
