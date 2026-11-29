@@ -525,5 +525,6 @@ private void changerVoie(){
         repaint();
         });
 
-        timerPedale.start();
-    }  
+                timerPedale.start();
+    }
+}

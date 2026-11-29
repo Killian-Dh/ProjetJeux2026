@@ -10,7 +10,7 @@ public class GenerateurAimants {
     private ArrayList<Aimant> aimants = new ArrayList<>();
     private Random hasard = new Random();
 
-    private double avantProchainAimant = 100;
+    private double avantProchainAimant = 45;
 
     // Mise à jour des aimants à chaque image
     public boolean mettreAJour(double vitesse, int couloirJoueur) {
@@ -63,7 +63,7 @@ public class GenerateurAimants {
     public void reinitialiser() {
 
         aimants.clear();
-        avantProchainAimant = 100;
+        avantProchainAimant = 45;
     }
 }
 
