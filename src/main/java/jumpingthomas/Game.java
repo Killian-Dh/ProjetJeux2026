@@ -49,6 +49,8 @@ public class Game extends JPanel {
     private Image cyclisteVol = new ImageIcon("cycliste_vol.png").getImage();
     private Image cyclisteEcrase = new ImageIcon("cycliste_ecrase.png").getImage();
     private Image vitreFissuree = new ImageIcon("vitre_fissuree.png").getImage();
+    private Image chatSprite = new ImageIcon("Chat.png").getImage();
+    private boolean chatSelectionne = false;
 
     private static int dureeVol = 30;
     private static int dureeEcrase = 35;
@@ -196,7 +198,13 @@ route.mettreAJour(vitesse);
         int centreX = positionJoueurX;
         int centreY = JOUEUR_Y;
         //g.fillRect(centreX - TAILLE / 2, JOUEUR_Y, TAILLE, TAILLE);
-        if (enGlissade) 
+        if (chatSelectionne && etat != Etat.GAME_OVER)
+        {
+            int largeur = TAILLE;
+            int hauteur = chatSprite.getHeight(this) * largeur / chatSprite.getWidth(this);
+            g.drawImage(chatSprite, centreX - largeur / 2, centreY, largeur, hauteur, this);
+        }
+        else if (enGlissade) 
         {
             int largeur = (int)(1.5*TAILLE);
             int hauteur = (int)(2.0*TAILLE * 460.0 / 724.0); // proportion de l'image
@@ -460,6 +468,11 @@ private void changerVoie(){
     }
 
     // Remet tout à zéro et lance la partie (appelée par le bouton du menu et par rejouer)
+   public void setChatSelectionne(boolean choixChat) {
+    chatSelectionne = choixChat;
+    repaint();
+}
+
    public void nouvellePartie() {
     generateur.reinitialiser();
     generateurPieces.reinitialiser();
