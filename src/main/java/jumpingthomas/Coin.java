@@ -3,19 +3,29 @@ package jumpingthomas;
 
 import java.awt.Color;
 import java.awt.Graphics;
+import java.awt.Image;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import javax.imageio.ImageIO;
 
 public class Coin {
 
     private int couloir;
     private double distance;
     private double distancePrecedente;
+    private static final Image[] PIECE = chargerAnimation("pixelart_pieces.png", 8);
+    private int age = 0;   // nombre d'images depuis la création de l'obstacle (pour l'animation)
+
+    public static double distanceDepart = 100;
+
+    public int getCouloir() { return couloir; }
 
     private boolean collectee;
 
     public Coin(int couloir) {
         this.couloir = couloir;
-        this.distance = 100;
-        this.distancePrecedente = 100;
+        this.distance = distanceDepart;
+        this.distancePrecedente = distanceDepart;
         this.collectee = false;
     }
 
@@ -23,6 +33,7 @@ public class Coin {
     public void avancer(double vitesse) {
         distancePrecedente = distance;
         distance -= vitesse;
+        age++;
     }
 
     // Dessiner la pièce
@@ -33,13 +44,20 @@ public class Coin {
         }
 
         double e = Perspective.echelle(distance);
-
-        int taille = (int) (Game.TAILLE * e);
-
+        int largeur = (int) (1.5 * Game.TAILLE * e);
+        int ySol = Perspective.ySol(distance);
         int x = Perspective.x(couloir, distance);
-        int y = Perspective.ySol(distance) - taille;
+        
 
-        g.setColor(new Color(255, 190, 0));
+        if (PIECE.length > 0) {
+            
+            Image img = PIECE[(age / 8) % PIECE.length];   // change d'image toutes les 8 images, en boucle
+            int hauteur = largeur * img.getHeight(null) / img.getWidth(null);
+            int basPiece = ySol - (int) (Game.TAILLE * e);  
+            g.drawImage(img, x - largeur / 2 + 9, basPiece, largeur/2, hauteur/2, null);
+        }
+
+        /*g.setColor(new Color(255, 190, 0));
 
         g.fillOval(
             x - taille / 2,
@@ -55,7 +73,7 @@ public class Coin {
             y - taille / 2,
             taille,
             taille
-        );
+        );*/
     }
 
     // Vérifier si le joueur récupère la pièce
@@ -74,6 +92,7 @@ public class Coin {
         // Avec l'aimant, le couloir n'est plus une contrainte
         if ((memeCouloir || aimantActif) && franchitLeJoueur && !collectee) {
             collectee = true;
+            
             return true;
         }
 
@@ -87,4 +106,21 @@ public class Coin {
     public boolean estCollectee() {
         return collectee;
     }
+
+    // Découpe une spritesheet (images côte à côte sur une ligne) en images séparées
+    private static Image[] chargerAnimation(String fichier, int nombre) {
+        try {
+            BufferedImage feuille = Ressources.image(fichier);
+            int l = feuille.getWidth() / nombre;
+            Image[] images = new Image[nombre];
+            for (int i = 0; i < nombre; i++) {
+                images[i] = feuille.getSubimage(i * l, 0, l, feuille.getHeight());
+            }
+            return images;
+        } catch (Exception ex) {
+            System.out.println("Image introuvable : " + fichier);
+            return new Image[0];
+        }
+    }
 }
+

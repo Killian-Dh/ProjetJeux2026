@@ -7,6 +7,7 @@ import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Image;
+import java.awt.RenderingHints;
 import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
 import java.io.File;
@@ -14,6 +15,7 @@ import java.io.File;
 import javax.imageio.ImageIO;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
+import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.Timer;
 
@@ -31,26 +33,44 @@ public class Game extends JPanel {
     // musique.stop(); // stoppe la lecture
 
     private Son musiqueFond = new Son("OIIAOIIA_Theme.wav");
-    private Son explosionSong = new Son("explosionSong.wav");
-    private Son mortSong = new Son("LegoBreak.wav");
-    private Son sautSong = new Son("WhooshSound.wav");
+    private Son explosionSon = new Son("explosionSong.wav");
+    private Son mortSon = new Son("LegoBreak.wav");
+    private Son sautSon = new Son("WhooshSound.wav");
+    private Son pieceSon = new Son("pieceSon.wav");
+    private static Image logoPiece = Ressources.image("piece.png");
+    private static Image logoScore = Ressources.image("etoile.png");
+    public static double volumeSon = 0.3; // volume sonore par défaut (0 à 1)
+    public static double volumeMusique = 0.3; // volume musique par défaut (0 à 1)
 
     public static final int JOUEUR_Y = HAUTEUR - 200;
     //Sprite du joueur
-    private Image idle = new ImageIcon("cycliste_idle.png").getImage();
-    private Image idle2 = new ImageIcon("cycliste_idle2.png").getImage();
-    private boolean imagePedale = false;
-    private static int vitessePedale = 500;
-    private Image saut = new ImageIcon("cycliste_saute.png").getImage();
-    private Image glissade = new ImageIcon("cycliste_glissade.png").getImage();
-    private Image idleDroite = new ImageIcon("cycliste_droite.png").getImage();
-    private Image idleGauche = new ImageIcon("cycliste_gauche.png").getImage();
-    private Image mort = new ImageIcon("cycliste_death.png").getImage();
-    private Image cyclisteVol = new ImageIcon("cycliste_vol.png").getImage();
-    private Image cyclisteEcrase = new ImageIcon("cycliste_ecrase.png").getImage();
-    private Image vitreFissuree = new ImageIcon("vitre_fissuree.png").getImage();
-    private Image chatSprite = new ImageIcon("Chat.png").getImage();
-    private boolean chatSelectionne = false;
+    /*private Image idle = Ressources.image("cycliste_idle.png");
+    private Image idle2 = Ressources.image("cycliste_idle2.png");*/
+
+    private Image idle = Ressources.image("cycliste_idle.png");
+    private Image idle2 = Ressources.image("cycliste_idle2.png");
+    private Image saut = Ressources.image("cycliste_saute.png");
+    private Image glissade = Ressources.image("cycliste_glissade.png");
+
+    
+
+private boolean imagePedale = false;
+private static int vitessePedale = 500;
+
+private Image saut = Ressources.image("cycliste_saute.png");
+private Image glissade = Ressources.image("cycliste_glissade.png");
+private Image idleDroite = Ressources.image("cycliste_droite.png");
+private Image idleGauche = Ressources.image("cycliste_gauche.png");
+private Image mort = Ressources.image("cycliste_death.png");
+private Image cyclisteVol = Ressources.image("cycliste_vol.png");
+private Image cyclisteEcrase = Ressources.image("cycliste_ecrase.png");
+private Image vitreFissuree = Ressources.image("vitre_fissuree.png");
+
+private Image chatSprite = Ressources.image("Chat.png");
+private boolean chatSelectionne = false;
+
+
+
 
     private static int dureeVol = 30;
     private static int dureeEcrase = 35;
@@ -91,17 +111,34 @@ public class Game extends JPanel {
     private double score = 0;        // double pour garder les petits morceaux, affiché en int
     private int meilleurScore = 0;   // record (tant que le jeu est ouvert)
 
+    private boolean nouveauRecord = false;   // vrai si la dernière partie a battu le record
+
+    private static final Font PIXEL = chargerPolice("PressStart2P-Regular.ttf");
+    private static Image logoRecord = Ressources.image("etoile.png");
+    private static Image cadreBouton = Ressources.image("ButtonType.png");   // le cadre des boutons, réutilisé pour le panneau
+    private static final Color SOMBRE = new Color(40, 28, 44);
+    private static final Color GRIS = new Color(120, 110, 120);
+
+    public static int totalPieces = 0;
+    private static int prevtotalPieces = 0;
+   
+
+    
+    
+
+
+
     // Boutons de l'écran game over
     private JButton boutonRejouer;
     private JButton boutonMenu;
     private Runnable retourMenu;     // action donnée par Main pour revenir au menu
     // Route (Thomas)
-    private RouteRenderer route;
+    private RouteV2Renderer route;
 
      public Game() {
     setPreferredSize(new Dimension(LARGEUR, HAUTEUR));
     chargerExplosion();
-    route = new RouteRenderer(LARGEUR, HAUTEUR, HORIZON);   // décor de Thomas
+    route = new RouteV2Renderer(LARGEUR, HAUTEUR, HORIZON);  // décor de Thomas
     // Boutons du game over : posés à la main sur le jeu, cachés au départ
     setLayout(null);   // pas de rangement automatique : on place les boutons nous-mêmes
     boutonRejouer = MenuPrincipal.creerBouton("Rejouer", e -> nouvellePartie());
@@ -112,12 +149,16 @@ public class Game extends JPanel {
     add(boutonMenu);
     afficherBoutons(false);
 
+
+
     setFocusable(true);
         Timer timer = new Timer(16, e -> 
     {
+        
         if (etat == Etat.MENU) {
             return;                    // on est sur le menu : le jeu ne tourne pas
         }
+          
 
         if (etat == Etat.GAME_OVER) {
             imagesDepuisExplosion++;   // seule l'explosion avance
@@ -133,14 +174,11 @@ public class Game extends JPanel {
         positionJoueurX = LARGEUR / 2 + couloir * LARGEUR / 3; 
         
         vitesse = vitesse + 0.0005;          // accélère un peu à chaque image
-        /*generateur.mettreAJour(vitesse);     // fait avancer / crée / supprime les obstacles
-        generateurPieces.mettreAJour(vitesse, couloir);
-        route.mettreAJour(vitesse); */         // fait défiler la route (Thomas)
-        generateur.mettreAJour(vitesse);
+        generateur.mettreAJour(vitesse);     // fait avancer / crée / supprime les obstacles
 
         // Mise à jour des aimants
         if (generateurAimants.mettreAJour(vitesse, couloir)) {
-            aimantActif = true; 
+            aimantActif = true;
             compteurAimant = dureeAimant;
         }
 
@@ -153,12 +191,20 @@ public class Game extends JPanel {
             }
         }
 
-
         // Mise à jour des pièces avec le pouvoir de l'aimant
+        int avant = generateurPieces.getNombrePiecesCollectees();
         generateurPieces.mettreAJour(vitesse, couloir, aimantActif);
+        int apres = generateurPieces.getNombrePiecesCollectees();
 
-route.mettreAJour(vitesse);
-        tempsSaut = Math.max(tempsSautMin, tempsSaut        /vitesse); // le saut devient plus rapide au fil de la partie
+        if (apres > avant) {
+            jouerSonPiece();
+        }
+
+        route.mettreAJour(vitesse);          // fait défiler la route
+        tempsSaut = Math.max(tempsSautMin, tempsSaut / vitesse);
+        if (tempsSaut > 700) {
+            tempsSaut = 700;
+        }
         if (tempsSaut > 700) {
             tempsSaut = 700; // limite la vitesse du saut
         }
@@ -170,11 +216,46 @@ route.mettreAJour(vitesse);
             etat = Etat.GAME_OVER;
             imagesDepuisExplosion = 0;
             musiqueFond.stop();
-            explosionSong.jouer(); // joue une fois
-            if ((int) score > meilleurScore) {
+            explosionSon.volume((float) volumeSon);
+            explosionSon.jouer(); // joue une fois
+            if (totalPieces < 100)
+            {
+                totalPieces += generateurPieces.getNombrePiecesCollectees(); 
+            }
+            else
+            {
+                totalPieces = 999;
+            }
+            
+            nouveauRecord = ((int) score > meilleurScore);
+            if (nouveauRecord) {
                 meilleurScore = (int) score;   // nouveau record !
             }
         }
+
+        int styleSelectionne = MenuPrincipal.selectedType;
+    switch (styleSelectionne)
+    {
+        case 0 : 
+            idle = Ressources.image("cycliste_idle.png");
+            idle2 = Ressources.image("cycliste_idle2.png");
+            saut = Ressources.image("cycliste_saute.png");
+            glissade = Ressources.image("cycliste_glissade.png");
+            break;
+        case 1 : 
+            idle = Ressources.image("harley_idle.png");
+            idle2 = Ressources.image("harley_idle2.png");
+            saut = Ressources.image("harley_saut.png");
+            glissade = Ressources.image("harley_glissade.png");
+            break;
+        case 2 :
+            idle = Ressources.image("cycliste_idle.png");
+            idle2 = Ressources.image("cycliste_idle2.png");
+            saut = Ressources.image("cycliste_saute.png");
+            glissade = Ressources.image("cycliste_glissade.png");
+            break;
+     }
+     
 
         repaint();
     });
@@ -190,10 +271,11 @@ route.mettreAJour(vitesse);
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
         route.dessiner(g, this);   // fond + route de Thomas (remplace l'ancien ciel et l'herbe)
-        generateur.dessinerDerriere(g);
+        generateur.dessinerDerriere(g, generateurPieces);
         generateurPieces.dessiner(g);
         generateurAimants.dessiner(g); // Dessiner les aimants
 
+       
         g.setColor(Color.RED);
         int centreX = positionJoueurX;
         int centreY = JOUEUR_Y;
@@ -207,41 +289,24 @@ route.mettreAJour(vitesse);
         else if (enGlissade) 
         {
             int largeur = (int)(1.5*TAILLE);
-            int hauteur = (int)(2.0*TAILLE * 460.0 / 724.0); // proportion de l'image
+            int hauteur = (int)(2.0*TAILLE * glissade.getWidth(this) / glissade.getHeight(this)); // proportion de l'image
             g.drawImage(glissade, centreX - largeur/2, centreY, largeur, hauteur, this);
         } 
         else if (enSaut) 
         {
-            sautSong.jouer(); // joue une fois
             int largeur = TAILLE;
-            int hauteur = (int)(2.0*TAILLE * 424.0 / 724.0); // proportion de l'image
+            int hauteur = (int)(2.0*TAILLE * saut.getWidth(this) / saut.getHeight(this)); // proportion de l'image
             g.drawImage(saut, centreX - largeur/2, centreY + hauteurSaut, largeur, hauteur, this);
         } 
         else if (etat == Etat.GAME_OVER)
         {
             // cache le joueur pendant l'animation de défaite
         }
-        else if (allerDroite && couloir < 1)
-        {
-            
-            int largeur = TAILLE;
-            int hauteur = (int)(2.0*TAILLE * 402.0 / 724.0); // proportion de l'image
-            g.drawImage(idleDroite, centreX - largeur/2 + 75, centreY, largeur, hauteur, this); //+75
-            
-        }
-        else if (allerGauche && couloir > -1)
-        {
-            
-            int largeur = TAILLE;
-            int hauteur = (int)(2.0*TAILLE * 402.0 / 724.0); // proportion de l'image
-            g.drawImage(idleGauche, centreX - largeur/2 -75, centreY, largeur, hauteur, this); //-75
-            
-        }
         else
         {
             animationPedale();
             int largeur = TAILLE;
-            int hauteur = (int)(2.0*TAILLE * 402.0 / 724.0); // proportion de l'image
+            int hauteur = (int)(2.0*TAILLE * idle.getWidth(this) / idle.getHeight(this)); // proportion de l'image
             if (imagePedale) {
                 g.drawImage(idle2, centreX - largeur/2, centreY, largeur, hauteur, this);
             }
@@ -314,36 +379,6 @@ private void changerVoie(){
     }
     }
 
-       /* private void dessinerGameOver(Graphics g) {
-        int x = positionJoueurX;
-        int y = JOUEUR_Y + TAILLE / 2;
-
-        int numeroImage = imagesDepuisExplosion / 4;  // change d'image toutes les 4 images du jeu
-        if (numeroImage < explosion.length) {
-            int taille = 250;
-            int solJoueur = JOUEUR_Y + 120;  // les roues du cycliste
-            // posée au sol : le bas de l'image est au niveau des roues
-            g.drawImage(explosion[numeroImage], x - taille / 2, solJoueur - taille, taille, taille, this); 
-            }else {
-            // Voile noir transparent sur tout l'écran
-            g.setColor(new Color(0, 0, 0, 150));  // le 4e nombre = la transparence (0 à 255)
-            g.fillRect(0, 0, LARGEUR, HAUTEUR);
-
-            // "GAME OVER" centré
-            g.setColor(Color.RED);
-            g.setFont(new Font("Arial", Font.BOLD, 60));
-            FontMetrics fm = g.getFontMetrics();
-            String texte = "GAME OVER";
-            g.drawString(texte, (LARGEUR - fm.stringWidth(texte)) / 2, HAUTEUR / 2);
-
-            g.setColor(Color.WHITE);
-            g.setFont(new Font("Arial", Font.PLAIN, 22));
-            fm = g.getFontMetrics();
-            texte = "Score : " + (int) score + "   Record : " + meilleurScore;
-            g.drawString(texte, (LARGEUR - fm.stringWidth(texte)) / 2, HAUTEUR / 2 + 50);
-
-        }
-    }*/
 
         private void dessinerGameOver(Graphics g) {
         Graphics2D g2 = (Graphics2D) g;   // version "améliorée" de Graphics, qui sait faire tourner
@@ -367,7 +402,9 @@ private void changerVoie(){
             int cy = (int) (JOUEUR_Y + 60 + (impactY - JOUEUR_Y - 60) * e);
             double angle = p * 4 * Math.PI;      // 2 tours complets (2 x 2π) : il arrive bien droit
             dessinerImage(g2, cyclisteVol, cx, cy, taille, angle);
-            mortSong.jouer(); // joue une fois
+            mortSon.volume((float) volumeSon);
+            mortSon.jouer(); // joue une fois
+            
             return;
         }
         // PHASE 2 et 3 : il est collé à la vitre, puis glisse vers le bas
@@ -395,22 +432,117 @@ private void changerVoie(){
         g.drawImage(vitreFissuree, (LARGEUR - largeurVitre) / 2 + dx, dy, largeurVitre, hauteurVitre, this);
 
         if (t >= dureeCrash) {
-            // Voile noir transparent sur tout l'écran
-            g.setColor(new Color(0, 0, 0, 150));  // le 4e nombre = la transparence (0 à 255)
-            g.fillRect(0, 0, LARGEUR, HAUTEUR);
+            dessinerRecap((Graphics2D) g);
+        }
+    }
 
-            // "GAME OVER" centré
-            g.setColor(Color.RED);
-            g.setFont(new Font("Arial", Font.BOLD, 60));
-            FontMetrics fm = g.getFontMetrics();
-            String texte = "GAME OVER";
-            g.drawString(texte, (LARGEUR - fm.stringWidth(texte)) / 2, HAUTEUR / 2);
+    // Écran de fin
+    private void dessinerRecap(Graphics2D g) {
+        // voile sombre sur tout l'écran
+        g.setColor(new Color(10, 5, 25, 170));
+        g.fillRect(0, 0, LARGEUR, HAUTEUR);
 
-            g.setColor(Color.WHITE);
-            g.setFont(new Font("Arial", Font.PLAIN, 22));
-            fm = g.getFontMetrics();
-            texte = "Score : " + (int) score + "   Record : " + meilleurScore;
-            g.drawString(texte, (LARGEUR - fm.stringWidth(texte)) / 2, HAUTEUR / 2 + 50);
+
+        g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_OFF);
+
+
+        texteContour(g, "GAME", LARGEUR / 2, 115, PIXEL.deriveFont(52f), new Color(255, 84, 84));
+        texteContour(g, "OVER", LARGEUR / 2, 180, PIXEL.deriveFont(52f), new Color(255, 84, 84));
+
+
+        int px = 45, py = 225, pw = 360, ph = 245;
+        dessinerPanneau(g, px, py, pw, ph);
+
+
+        g.setFont(PIXEL.deriveFont(16f));
+        g.setColor(GRIS);
+        texteCentre(g, "SCORE", py + 48);
+        g.setFont(PIXEL.deriveFont(44f));
+        g.setColor(SOMBRE);
+        texteCentre(g, String.valueOf((int) score), py + 108);
+
+        g.setColor(new Color(190, 190, 190));
+        g.fillRect(px + 30, py + 128, pw - 60, 4);
+
+        g.setFont(PIXEL.deriveFont(16f));
+        FontMetrics fm = g.getFontMetrics();
+        String record = String.valueOf(meilleurScore);
+        String pieces = "+" + generateurPieces.getNombrePiecesCollectees();
+
+        g.drawImage(logoRecord, px + 32, py + 146, 28, 30, this);
+        g.setColor(GRIS);
+        g.drawString("RECORD", px + 72, py + 170);
+        g.setColor(SOMBRE);
+        g.drawString(record, px + pw - 34 - fm.stringWidth(record), py + 170);
+
+        g.drawImage(logoPiece, px + 36, py + 190, 21, 28, this);
+        g.setColor(GRIS);
+        g.drawString("PIECES", px + 72, py + 212);
+        g.setColor(new Color(200, 130, 0));
+        g.drawString(pieces, px + pw - 34 - fm.stringWidth(pieces), py + 212);
+
+        if (nouveauRecord) {
+            int cx = px + pw - 90, cy = py - 14;            
+            Graphics2D b = (Graphics2D) g.create();         
+            b.rotate(Math.toRadians(-8), cx, cy);
+            b.setColor(SOMBRE);
+            b.fillRect(cx - 122, cy - 22, 244, 44);
+            b.setColor(new Color(255, 212, 60));
+            b.fillRect(cx - 118, cy - 18, 236, 36);
+            b.setFont(PIXEL.deriveFont(15f));
+            b.setColor(SOMBRE);
+            String texte = "NOUVEAU RECORD!";
+            b.drawString(texte, cx - b.getFontMetrics().stringWidth(texte) / 2, cy + 8);
+            b.dispose();
+        }
+
+        g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+    }
+
+
+    private void dessinerPanneau(Graphics2D g, int x, int y, int w, int h) {
+        int iw = cadreBouton.getWidth(this);    
+        int ih = cadreBouton.getHeight(this);   
+        int c = 20;                             
+
+
+        int[] dx = {x, x + c, x + w - c, x + w};
+        int[] dy = {y, y + c, y + h - c, y + h};
+        int[] sx = {0, c, iw - c, iw};
+        int[] sy = {0, c, ih - c, ih};
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 3; j++) {
+                
+                g.drawImage(cadreBouton, dx[i], dy[j], dx[i + 1], dy[j + 1],
+                                         sx[i], sy[j], sx[i + 1], sy[j + 1], this);
+            }
+        }
+    }
+
+    private void texteContour(Graphics2D g, String texte, int cx, int y, Font police, Color couleur) {
+        g.setFont(police);
+        int x = cx - g.getFontMetrics().stringWidth(texte) / 2;
+        g.setColor(SOMBRE);
+        for (int dx = -4; dx <= 4; dx++) {
+            for (int dy = -4; dy <= 6; dy++) {      // un peu plus bas que haut : ça fait l'ombre
+                g.drawString(texte, x + dx, y + dy);
+            }
+        }
+        g.setColor(couleur);
+        g.drawString(texte, x, y);
+    }
+
+    private void texteCentre(Graphics2D g, String texte, int y) {
+        g.drawString(texte, (LARGEUR - g.getFontMetrics().stringWidth(texte)) / 2, y);
+    }
+
+    // Charge une police depuis un fichier .ttf (si elle manque : Arial gras, le jeu ne plante pas)
+    private static Font chargerPolice(String fichier) {
+        try {
+            return Ressources.police(fichier);
+        } catch (Exception ex) {
+            System.out.println("Police introuvable : " + fichier);
+            return new Font("Arial", Font.BOLD, 12);
         }
     }
     // Dessine une image centrée sur (cx, cy), avec une largeur donnée, tournée d'un angle (en radians)
@@ -424,33 +556,88 @@ private void changerVoie(){
 
         // Score en haut à droite (brouillon, à embellir plus tard)
         private void dessinerScore(Graphics g) {
+            int largeurRScore = 35;
+            int longueurScore = 80;
+            int offsetX1Score = 90;
+            int offsetX2Score = 93;
+            int offsetlogoScore = 115;
+            if (score >= 1000 && score < 10000)
+            {
+                longueurScore = 105;
+                offsetX1Score = 115;
+                offsetX2Score = 118;
+                offsetlogoScore = 125;
+            }
+            else if (score < 1000)
+            {
+                longueurScore = 95;
+                offsetX1Score = 105;
+                offsetX2Score = 108;
+                offsetlogoScore = 110;
+            }
+            
+            g.setColor(new Color(150, 30, 30));
+            g.fillRoundRect(Game.LARGEUR - offsetX1Score, 19, longueurScore, largeurRScore, 10, 10);
+            g.setColor(new Color(196, 202, 220));
+            g.fillRoundRect(Game.LARGEUR - offsetX2Score, 14, longueurScore, largeurRScore, 10, 10);
             g.setFont(new Font("Arial", Font.BOLD, 28));
+            g.drawImage(logoScore, Game.LARGEUR - offsetlogoScore, 12, 36, 40, this); // remplacer par logoScore
 
-        // Score en haut à droite
-        String texteScore = "Score : " + (int) score;
-        int largeurScore = g.getFontMetrics().stringWidth(texteScore);
-        int xScore = LARGEUR - largeurScore - 20;
+            // Score en haut à droite
+            String texteScore = Integer.toString((int)score);
+            int largeurScore = g.getFontMetrics().stringWidth(texteScore);
+            int xScore = LARGEUR - largeurScore - 20;
 
-        g.setColor(Color.BLACK);
-        g.drawString(texteScore, xScore + 2, 42);
+            g.setColor(Color.BLACK);
+            g.drawString(texteScore, xScore + 2, 42);
 
-        g.setColor(Color.WHITE);
-        g.drawString(texteScore, xScore, 40);
+            g.setColor(Color.WHITE);
+            g.drawString(texteScore, xScore, 40);
 
-        // Pieces collectees en haut a gauche, sur une ligne distincte
-        g.setFont(new Font("Arial", Font.BOLD, 20));
+            // Pieces collectees en haut a gauche, sur une ligne distincte
+            int largeurRPiece = 35;
+            int longueurPiece = 80;
+            int offsetX1Piece = 90;
+            int offsetX2Piece = 93;
+            int offsetlogoPiece = 110;
+            if (generateurPieces.getNombrePiecesCollectees() >= 1000 && generateurPieces.getNombrePiecesCollectees() < 10000)
+            {
+                longueurPiece = 105;
+                offsetX1Piece = 115;
+                offsetX2Piece = 118;
+                offsetlogoPiece = 120;
+            }
+            else if (generateurPieces.getNombrePiecesCollectees() < 1000)
+            {
+                longueurPiece = 95;
+                offsetX1Piece = 105;
+                offsetX2Piece = 108;
+                offsetlogoPiece = 105;
+            }
+            
+            g.setColor(new Color(150, 30, 30));
+            g.fillRoundRect(Game.LARGEUR - offsetX1Piece, 65, longueurPiece, largeurRPiece, 10, 10);
+            g.setColor(new Color(196, 202, 220));
+            g.fillRoundRect(Game.LARGEUR - offsetX2Piece, 60, longueurPiece, largeurRPiece, 10, 10);
+            g.setFont(new Font("Arial", Font.BOLD, 28));
+            g.drawImage(logoPiece, Game.LARGEUR - offsetlogoPiece, 62, 30, 30, this);
+            String textePieces = Integer.toString(generateurPieces.getNombrePiecesCollectees());
+            int largeurScorePiece = g.getFontMetrics().stringWidth(textePieces);
+            int xScorePiece = LARGEUR - largeurScorePiece - 20;
+            
 
-        String textePieces = "Pieces : " + generateurPieces.getNombrePiecesCollectees();
-
-        g.setColor(Color.BLACK);
-        g.drawString(textePieces, 22, 80);
+            g.setColor(Color.BLACK);
+            g.drawString(textePieces, xScorePiece + 2, 88);
 
         g.setColor(Color.YELLOW);
         g.drawString(textePieces, 20, 78);
 
         // Affichage du pouvoir de l'aimant
-    if (aimantActif) {
-        g.setFont(new Font("Arial", Font.BOLD, 22));
+        if (aimantActif) {
+            g.setFont(new Font("Arial", Font.BOLD, 22));
+            g.setColor(Color.CYAN);
+            g.drawString("AIMANT ACTIF !", 20, 113);
+        }
         g.setColor(Color.BLACK);
         g.drawString("AIMANT ACTIF !", 22, 115);
         g.setColor(Color.CYAN);
@@ -468,30 +655,31 @@ private void changerVoie(){
     }
 
     // Remet tout à zéro et lance la partie (appelée par le bouton du menu et par rejouer)
-   public void setChatSelectionne(boolean choixChat) {
-    chatSelectionne = choixChat;
-    repaint();
-}
+<<    public void setChatSelectionne(boolean choixChat) {
+        chatSelectionne = choixChat;
+        repaint();
+    }
 
-   public void nouvellePartie() {
-    generateur.reinitialiser();
-    generateurPieces.reinitialiser();
+    public void nouvellePartie() {
+        generateur.reinitialiser();
+        generateurPieces.reinitialiser();
 
-    // Réinitialisation des aimants
-    generateurAimants.reinitialiser();
-    aimantActif = false;
-    compteurAimant = 0;
+        // Réinitialisation des aimants
+        generateurAimants.reinitialiser();
+        aimantActif = false;
+        compteurAimant = 0;
 
-    vitesse = 0.5;
-    score = 0;
-    couloir = 0;
-    allerGauche = false;
-    allerDroite = false;
-    route.reinitialiser();
-    etat = Etat.JEU;
-    afficherBoutons(false);
-    musiqueFond.boucle();
-}
+        vitesse = 0.5;
+        score = 0;
+        couloir = 0;
+        allerGauche = false;
+        allerDroite = false;
+        route.reinitialiser();
+        etat = Etat.JEU;
+        afficherBoutons(false);
+        musiqueFond.boucle();
+        musiqueFond.volume((float) volumeMusique);
+    }
 
     // Bouton "Menu" du game over
     private void allerAuMenu() {
@@ -513,7 +701,7 @@ private void changerVoie(){
 
     private void chargerExplosion() {
         try {
-            BufferedImage feuille = ImageIO.read(new File("explosion.png"));
+            BufferedImage feuille = Ressources.image("explosion.png");
             int nombre = 16;                               // nombre d'images dans la ligne
             int l = feuille.getWidth() / nombre;           // largeur d'une image
             int h = feuille.getHeight();                   // hauteur d'une image
@@ -538,6 +726,19 @@ private void changerVoie(){
         repaint();
         });
 
-                timerPedale.start();
+        timerPedale.start();
+    }
+
+    private Son[] sonsPiece = {
+        new Son("pieceSon.wav"), new Son("pieceSon.wav"), new Son("pieceSon.wav")
+    };
+    private int indexSonPiece = 0;
+
+    private void jouerSonPiece() {
+        Son s = sonsPiece[indexSonPiece];
+        s.volume((float) volumeSon);
+        s.jouer();
+        indexSonPiece = (indexSonPiece + 1) % sonsPiece.length;
+    }
     }
 }

@@ -10,7 +10,7 @@ public class Son
     {
         try 
         {
-            AudioInputStream audioInputStream = AudioSystem.getAudioInputStream(new File(chemin).getAbsoluteFile());
+            AudioInputStream audioInputStream = Ressources.son(chemin);
             clip = AudioSystem.getClip();
             clip.open(audioInputStream);
         } 
@@ -24,9 +24,11 @@ public class Son
     {
         if (clip != null) 
         {
+            clip.stop();
             clip.setFramePosition(0); // Rewind to the beginning
             clip.start();
         }
+        
     }
 
     public void stop() 

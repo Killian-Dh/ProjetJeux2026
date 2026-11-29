@@ -24,12 +24,12 @@ public class Obstacle {
     
     private double distancePrecedente;  // la distance à l'image d'avant
 
-    private Image barriereBas = new ImageIcon("barriere.png").getImage();
-    private Image barriereHaut = new ImageIcon("barriereHaute.png").getImage();
+    private Image barriereBas = Ressources.image("barriere.png");
+    private Image barriereHaut = Ressources.image("barriereHaute.png");
 
     // L'oiseau (obstacle GLISSADE) : chargé UNE seule fois pour tous les obstacles (static)
     private static final Image[] OISEAU = chargerAnimation("oiseau.png", 4);
-    private Image TROU = new ImageIcon("trou.png").getImage();  // pour le debug : on voit le trou à franchir
+    private Image TROU = Ressources.image("trou.png");  // pour le debug : on voit le trou à franchir
     private boolean estUnTrou;
     private int age = 0;   // nombre d'images depuis la création de l'obstacle (pour l'animation)
     
@@ -107,7 +107,7 @@ public class Obstacle {
     // Découpe une spritesheet (images côte à côte sur une ligne) en images séparées
     private static Image[] chargerAnimation(String fichier, int nombre) {
         try {
-            BufferedImage feuille = ImageIO.read(new File(fichier));
+            BufferedImage feuille = Ressources.image(fichier);
             int l = feuille.getWidth() / nombre;
             Image[] images = new Image[nombre];
             for (int i = 0; i < nombre; i++) {
@@ -118,5 +118,9 @@ public class Obstacle {
             System.out.println("Image introuvable : " + fichier);
             return new Image[0];   // tableau vide : on dessinera la banderole à la place
         }
+    }
+    public int getCouloir() 
+    {
+        return couloir;
     }
 }

@@ -19,6 +19,7 @@ public class Main {
         JPanel conteneur = new JPanel(cartes);
 
         MenuPrincipal menu = new MenuPrincipal(() -> {
+            MenuPrincipal.musique.stop();
             moteur.setChatSelectionne(false);
             cartes.show(conteneur, "jeu");
             moteur.nouvellePartie();
@@ -26,8 +27,12 @@ public class Main {
         }, () -> cartes.show(conteneur, "selection"));
 
         SelectionPersonnage selection = new SelectionPersonnage(
-            () -> cartes.show(conteneur, "menu"),
+            () -> {
+                cartes.show(conteneur, "menu");
+                lancerMusiqueMenu();
+            },
             choixChat -> {
+                MenuPrincipal.musique.stop();
                 moteur.setChatSelectionne(choixChat);
                 cartes.show(conteneur, "jeu");
                 moteur.nouvellePartie();
@@ -35,7 +40,10 @@ public class Main {
             }
         );
 
-        moteur.setRetourMenu(() -> cartes.show(conteneur, "menu"));
+        moteur.setRetourMenu(() -> {
+            cartes.show(conteneur, "menu");
+            lancerMusiqueMenu();
+        });
 
         conteneur.add(menu, "menu");
         conteneur.add(selection, "selection");
@@ -45,5 +53,13 @@ public class Main {
         fenetre.pack();
         fenetre.setLocationRelativeTo(null);
         fenetre.setVisible(true);
+        lancerMusiqueMenu();
+                     
+    }
+        // Lance la musique du menu depuis le début, en boucle, au volume choisi
+    private static void lancerMusiqueMenu() {
+        MenuPrincipal.musique.volume((float) Game.volumeMusique);
+        MenuPrincipal.musique.jouer();        // remet au début et démarre
+        MenuPrincipal.musique.boucle();       // puis tourne en boucle
     }
 }
