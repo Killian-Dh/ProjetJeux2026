@@ -1,5 +1,10 @@
 package jumpingthomas;
 
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.Image;
+import java.awt.Graphics;
 import java.awt.event.ActionListener;
 import java.util.function.Consumer;
 
@@ -7,7 +12,6 @@ import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
-import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JSlider;
@@ -15,11 +19,6 @@ import javax.swing.SwingConstants;
 import javax.swing.JFrame;
 import javax.swing.BorderFactory;
 import javax.swing.JComponent;
-
-
-
-import java.awt.*;
-
 
 
 public class MenuPrincipal extends JPanel {
@@ -64,36 +63,15 @@ public class MenuPrincipal extends JPanel {
     
 
     
+    public MenuPrincipal(Runnable lancerPartie, Runnable ouvrirPersonnalisation) {
 
-    public MenuPrincipal(Runnable lancerPartie) {
         setPreferredSize(new Dimension(Game.LARGEUR, Game.HAUTEUR));
-        setBackground(new Color(30, 30, 60));                // fond bleu nuit (brouillon)
-        
-        
-
-        /*setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));    // les éléments s'empilent de haut en bas
-
-        //JLabel titre = new JLabel("JUMPING THOMAS");
-        //titre.setFont(new Font("Arial", Font.BOLD, 40));
-        //titre.setForeground(Color.ORANGE);
-        //titre.setAlignmentX(CENTER_ALIGNMENT);
-
-        add(Box.createVerticalStrut(150));   // espace vide de 150 pixels
-        //add(titre);
-        add(Box.createVerticalStrut(200));
-        add(creerBouton("Lancer une partie", e -> lancerPartie.run()));
-        add(Box.createVerticalStrut(20));
-        add(creerBouton("Paramètres", e -> DispParametres()));
-        add(Box.createVerticalStrut(20));
-        add(creerBouton("Personnalisation", e -> bientot()));
-        add(Box.createVerticalStrut(20));
-        add(creerBouton("Quitter", e -> System.exit(0)));*/
-        
-       setLayout(null); // à la place du BoxLayout
+        setBackground(new Color(30, 30, 60));
+        setLayout(null);
 
         int boutonLarg = 300;
-        int boutonHaut = 60;                 // taille des boutons
-        int boutonX = (Game.LARGEUR - boutonLarg) / 2;      // centré horizontalement
+        int boutonHaut = 60;
+        int boutonX = (Game.LARGEUR - boutonLarg) / 2;
 
         boutonLancer = creerBouton("Lancer une partie", e -> lancerPartie.run());
         boutonLancer.setBounds(boutonX, 350, boutonLarg, boutonHaut);
@@ -103,7 +81,7 @@ public class MenuPrincipal extends JPanel {
         boutonParametres.setBounds(boutonX, 430, boutonLarg, boutonHaut);
         add(boutonParametres);
 
-        boutonPerso = creerBouton("Personnalisation", e -> DispPersonalisation());
+        boutonPerso = creerBouton("Personnalisation", e -> ouvrirPersonnalisation.run());
         boutonPerso.setBounds(boutonX, 510, boutonLarg, boutonHaut);
         add(boutonPerso);
 
@@ -112,30 +90,22 @@ public class MenuPrincipal extends JPanel {
         add(boutonQuitter);
 
         Parametres();
-        Personnalisation();
- 
-        
+    }
     }
 
-    // Fabrique un bouton : texte + action à faire quand on clique
     public static JButton creerBouton(String texte, ActionListener action) {
+
         JButton bouton = new JButton(texte, dispBouton);
-       //JButton bouton = new JButton(texte);
         bouton.setFont(new Font("Arial", Font.BOLD, 22));
         bouton.setAlignmentX(CENTER_ALIGNMENT);
         bouton.setMaximumSize(new Dimension(300, 60));
-        bouton.setFocusable(false);   // sinon le bouton "vole" le clavier au jeu
-        
-        // Texte centré sur l'image
+        bouton.setFocusable(false);
         bouton.setHorizontalTextPosition(SwingConstants.CENTER);
         bouton.setVerticalTextPosition(SwingConstants.CENTER);
-
-        // Supprime le fond et la bordure classiques
-        bouton.setContentAreaFilled(false); //retire le fond du bouton
-        bouton.setBorderPainted(false);//retire la bordure du bouton
-        //bouton.setFocusPainted(false);//retire le contour du bouton quand il est sélectionné
+        bouton.setContentAreaFilled(false);
+        bouton.setBorderPainted(false);
         bouton.addActionListener(action);
-        
+
         return bouton;
     }
 
@@ -144,35 +114,24 @@ public class MenuPrincipal extends JPanel {
     }
 
     private void majVisibilite() {
-    boolean menu = !afficherParametres && !afficherPersonalisation;
-    for (Component c : new Component[] {boutonLancer, boutonParametres, boutonPerso, boutonQuitter}) {
-        c.setVisible(menu);
-    }
-    for (Component c : new Component[] {boutonCroixParam, texteVolMusique, texteVolSon,titreParametre, sliderSon, sliderMusique}) {
-        c.setVisible(afficherParametres);
-    }
+        boolean menu = !afficherParametres && !afficherPersonalisation;
+        for (Component c : new Component[] {boutonLancer, boutonParametres, boutonPerso, boutonQuitter}) {
+            c.setVisible(menu);
+        }
+        for (Component c : new Component[] {boutonCroixParam, texteVolMusique, texteVolSon, titreParametre, sliderSon, sliderMusique}) {
+            c.setVisible(afficherParametres);
+        }
 
-    for (Component c : new Component[] {boutonCroixPerso, boutonPlus, boutonMoins,titrePersonalisation}) {
-        c.setVisible(afficherPersonalisation);
+        for (Component c : new Component[] {boutonCroixPerso, boutonPlus, boutonMoins, titrePersonalisation}) {
+            c.setVisible(afficherPersonalisation);
+        }
+        repaint();
     }
-    repaint();
-}
 
     private void DispPersonalisation()
     {
-        afficherPersonalisation = !afficherPersonalisation; // clic = afficher / masquer
+        afficherPersonalisation = !afficherPersonalisation;
         majVisibilite();
-        /*
-        for (Component c : getComponents()) {
-        c.setVisible(!afficherPersonalisation);
-        }
-        boutonCroixPerso.setVisible(afficherPersonalisation);
-        boutonPlus.setVisible(afficherPersonalisation);
-        boutonMoins.setVisible(afficherPersonalisation);
-        titrePersonalisation.setVisible(afficherPersonalisation);
-        
-
-        repaint();*/
     }
 
     private void Personnalisation()
@@ -189,8 +148,6 @@ public class MenuPrincipal extends JPanel {
         titrePersonalisation.setBounds(Game.LARGEUR/2 -130, 350, 300, 30);
         titrePersonalisation.setVisible(false);
         add(titrePersonalisation);
-
-        
     }
 
     private void boutonsPerso()
@@ -200,7 +157,7 @@ public class MenuPrincipal extends JPanel {
         boutonCroixPerso.setContentAreaFilled(false);
         boutonCroixPerso.setBorderPainted(false);
         boutonCroixPerso.addActionListener(e -> DispPersonalisation());
-        boutonCroixPerso.setBounds(330, 665, 35, 35); 
+        boutonCroixPerso.setBounds(330, 665, 35, 35);
         boutonCroixPerso.setVisible(false);
         add(boutonCroixPerso);
 
@@ -215,7 +172,7 @@ public class MenuPrincipal extends JPanel {
             }
             repaint();
         });
-        boutonPlus.setBounds(250, 565, 70, 70);//25
+        boutonPlus.setBounds(250, 565, 70, 70);
         boutonPlus.setVisible(false);
         add(boutonPlus);
 
@@ -233,47 +190,32 @@ public class MenuPrincipal extends JPanel {
         boutonMoins.setBounds(130, 565, 70, 70);
         boutonMoins.setVisible(false);
         add(boutonMoins);
-
-
     }
-
 
     private void DispParametres()
     {
-        afficherParametres = !afficherParametres; // clic = afficher / masquer
+        afficherParametres = !afficherParametres;
         majVisibilite();
-        /*for (Component c : getComponents()) {
-        c.setVisible(!afficherParametres);
-        }
-        boutonCroixParam.setVisible(afficherParametres);
-        texteVolMusique.setVisible(afficherParametres);
-        texteVolSon.setVisible(afficherParametres);
-        titreParametre.setVisible(afficherParametres);
-        sliderSon.setVisible(afficherParametres);
-        sliderMusique.setVisible(afficherParametres);
-
-        repaint();*/
     }
 
     private void Parametres()
     {
         textParametres();
         boutonsParam();
-        
+
         sliderSon = SliderParametres(Game.volumeSon, v -> Game.volumeSon = v);
-        sliderSon.setBounds(80,405, 280,80);
+        sliderSon.setBounds(80, 405, 280, 80);
         sliderSon.setVisible(false);
         add(sliderSon);
 
         sliderMusique = SliderParametres(Game.volumeMusique, v -> {
             Game.volumeMusique = v;
-            musique.volume(v.floatValue());  
+            musique.volume(v.floatValue());
         });
-        sliderMusique.setBounds(80, 475, 280,80);
+        sliderMusique.setBounds(80, 475, 280, 80);
         sliderMusique.setVisible(false);
         add(sliderMusique);
     }
-
 
     private void textParametres()
     {
@@ -298,6 +240,7 @@ public class MenuPrincipal extends JPanel {
         titreParametre.setVisible(false);
         add(titreParametre);
     }
+
     private void boutonsParam()
     {
         boutonCroixParam = new JButton(dispBoutonCroix);
@@ -305,7 +248,7 @@ public class MenuPrincipal extends JPanel {
         boutonCroixParam.setContentAreaFilled(false);
         boutonCroixParam.setBorderPainted(false);
         boutonCroixParam.addActionListener(e -> DispParametres());
-        
+
         boutonCroixParam.setBounds(330, 620, 35, 35);
         boutonCroixParam.setVisible(false);
         add(boutonCroixParam);
@@ -314,22 +257,19 @@ public class MenuPrincipal extends JPanel {
     private JPanel SliderParametres(double valeurInitiale, Consumer<Double> onChange)
     {
         JSlider slider = new JSlider(0, 100, (int) (valeurInitiale * 100));
-        
         slider.setOpaque(false);
 
         slider.addChangeListener(e -> {
             double v = slider.getValue() / 100.0;
-            
-            onChange.accept(v); // prévient le jeu de la nouvelle valeur
+            onChange.accept(v);
         });
 
         JPanel panel = new JPanel(new BorderLayout());
-        panel.setOpaque(false);   // sinon un fond gris cache l'image
+        panel.setOpaque(false);
         panel.add(slider, BorderLayout.CENTER);
-        
+
         return panel;
     }
-
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);

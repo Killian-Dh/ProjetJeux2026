@@ -1,4 +1,3 @@
-
 package jumpingthomas;
 import java.util.Collections;
 import java.util.List;
@@ -19,12 +18,22 @@ public class GenerateurPieces {
     public boolean pieceTouchee = false;
 
     // Mise à jour des pièces à chaque image
-    public void mettreAJour(double vitesse, int couloirJoueur, GenerateurObstacles obstacles) {
+    public void mettreAJour(double vitesse, int couloirJoueur) {
+        mettreAJour(vitesse, couloirJoueur, false);
+    }
 
-    for (Coin piece : pieces) {
-        piece.avancer(vitesse);
-        if (piece.toucher(couloirJoueur)) {
-            nombrePiecesCollectees++;
+    // Mise à jour des pièces avec ou sans aimant
+    public void mettreAJour(double vitesse, int couloirJoueur, boolean aimantActif) {
+
+        // Faire avancer toutes les pièces
+        for (Coin piece : pieces) {
+            piece.avancer(vitesse);
+
+            // Vérifier si le joueur récupère une pièce
+            if (piece.toucher(couloirJoueur, aimantActif)) {
+                nombrePiecesCollectees++;
+            }
+        }
         }
         
 

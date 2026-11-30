@@ -78,13 +78,19 @@ public class Coin {
 
     // Vérifier si le joueur récupère la pièce
     public boolean toucher(int couloirJoueur) {
+        return toucher(couloirJoueur, false);
+    }
+
+    // Vérifier si le joueur récupère la pièce avec ou sans aimant
+    public boolean toucher(int couloirJoueur, boolean aimantActif) {
 
         boolean memeCouloir = couloir == couloirJoueur;
 
         boolean franchitLeJoueur =
             distancePrecedente > 0 && distance <= 0;
 
-        if (memeCouloir && franchitLeJoueur && !collectee) {
+        // Avec l'aimant, le couloir n'est plus une contrainte
+        if ((memeCouloir || aimantActif) && franchitLeJoueur && !collectee) {
             collectee = true;
             
             return true;
@@ -113,7 +119,7 @@ public class Coin {
             return images;
         } catch (Exception ex) {
             System.out.println("Image introuvable : " + fichier);
-            return new Image[0];   // tableau vide : on dessinera la banderole à la place
+            return new Image[0];
         }
     }
 }

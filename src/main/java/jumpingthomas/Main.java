@@ -1,42 +1,57 @@
 package jumpingthomas;
 
 import java.awt.CardLayout;
-
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 
 public class Main {
 
     public static void main(String[] args) {
+
         JFrame fenetre = new JFrame("Jumping Thomas");
-        fenetre.setResizable(false); // Empêche le redimensionnement
+        fenetre.setResizable(false);
         fenetre.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
         Game moteur = new Game();
         characterController controller = new characterController(moteur);
 
-        // Le "paquet de cartes" : la fenêtre affiche une seule carte à la fois
         CardLayout cartes = new CardLayout();
         JPanel conteneur = new JPanel(cartes);
 
         MenuPrincipal menu = new MenuPrincipal(() -> {
             MenuPrincipal.musique.stop();
-            cartes.show(conteneur, "jeu");    // on montre la carte du jeu
-            moteur.nouvellePartie();          // on lance une partie
-            moteur.requestFocusInWindow();    // le clavier va au jeu
-        });
+            moteur.setChatSelectionne(false);
+            cartes.show(conteneur, "jeu");
+            moteur.nouvellePartie();
+            moteur.requestFocusInWindow();
+        }, () -> cartes.show(conteneur, "selection"));
 
-                // Bouton "Menu" du game over : on remontre la carte du menu
+        SelectionPersonnage selection = new SelectionPersonnage(
+            () -> {
+                cartes.show(conteneur, "menu");
+                lancerMusiqueMenu();
+            },
+            choixChat -> {
+                MenuPrincipal.musique.stop();
+                moteur.setChatSelectionne(choixChat);
+                cartes.show(conteneur, "jeu");
+                moteur.nouvellePartie();
+                moteur.requestFocusInWindow();
+            }
+        );
+
         moteur.setRetourMenu(() -> {
             cartes.show(conteneur, "menu");
-            lancerMusiqueMenu();              // la musique du menu reprend depuis le début
+            lancerMusiqueMenu();
         });
 
-        conteneur.add(menu, "menu");     // la première carte ajoutée est affichée au départ
+        conteneur.add(menu, "menu");
+        conteneur.add(selection, "selection");
         conteneur.add(moteur, "jeu");
 
         fenetre.add(conteneur);
         fenetre.pack();
+        fenetre.setLocationRelativeTo(null);
         fenetre.setVisible(true);
         lancerMusiqueMenu();
                      
